@@ -2,8 +2,7 @@
 // dirección, despacho), se edita aquí y se actualiza en todo el sitio.
 
 // Número de WhatsApp del local: formato 569XXXXXXXX (sin +, sin espacios).
-// ⚠️ IMPORTANTE: reemplazar por el número real antes de publicar.
-export const WHATSAPP_NUMBER = "56912345678";
+export const WHATSAPP_NUMBER = "56947754592";
 
 export const NEGOCIO = {
   nombre: "Mercado de las Carnes",
@@ -41,8 +40,8 @@ export const NEGOCIO = {
 
 // Planilla de Google con precios, stock y ofertas (ver README → "Planilla de precios").
 // Pega aquí el enlace "Publicar en la web" en formato CSV. Vacío = se usan los precios de productos.js.
-   export const PLANILLA_URL =
-     "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1hueBi4H3FHMgKWwct_gyW_Ik6c7TALLNYv7U_BT0Y1LAYeYxJ-OtZHI61L_mgaB9UBLjahabNyul/pub?output=csv";
+export const PLANILLA_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vS1hueBi4H3FHMgKWwct_gyW_Ik6c7TALLNYv7U_BT0Y1LAYeYxJ-OtZHI61L_mgaB9UBLjahabNyul/pub?output=csv";
 
 // Enlace de EDICIÓN de esa planilla. Lo abre el botón "Panel del local" del pie de página.
 // Google pide iniciar sesión: solo quienes tengan permiso pueden editar. Vacío = no se muestra el botón.
@@ -51,7 +50,7 @@ export const PANEL_URL =
 
 // Redes y comunidad. Pega aquí los enlaces reales: lo que quede vacío no se muestra.
 export const REDES = {
-  instagram: "", // ej: "https://instagram.com/mercadodelascarnes"
+  instagram: "https://www.instagram.com/mercadodelascarnesconcon/",
   grupoWhatsapp: "", // enlace de invitación al grupo, ej: "https://chat.whatsapp.com/XXXX"
   googleResenas: "", // enlace a la ficha de Google (reseñas)
 };
