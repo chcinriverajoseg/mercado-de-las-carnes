@@ -132,6 +132,15 @@ export default function Footer() {
                 Contacto por WhatsApp
               </a>
             </li>
+            <li>
+              <a href="#cambios" className={linkCls}>Cambios y devoluciones</a>
+            </li>
+            <li>
+              <a href="#terminos" className={linkCls}>Términos y condiciones</a>
+            </li>
+            <li>
+              <a href="#privacidad" className={linkCls}>Privacidad</a>
+            </li>
           </Columna>
 
           <Columna titulo="Atención">

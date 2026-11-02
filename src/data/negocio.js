@@ -56,6 +56,15 @@ export const REDES = {
   googleResenas: "", // enlace a la ficha de Google (reseñas)
 };
 
+// Datos legales del negocio (aparecen en Términos, Privacidad y Cambios).
+// Vacío = se omiten del texto. Completar con los datos reales antes del lanzamiento.
+export const LEGAL = {
+  razonSocial: "", // ej: "Comercializadora XYZ SpA"
+  rut: "", // ej: "76.123.456-7"
+  correo: "", // correo de contacto para reclamos y datos personales
+  actualizado: "noviembre de 2026",
+};
+
 export const FORMAS_PAGO = ["Efectivo", "Transferencia", "Tarjeta (débito/crédito)"];
 
 // Arma un enlace de WhatsApp con un mensaje ya escrito.

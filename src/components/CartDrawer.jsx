@@ -311,6 +311,13 @@ export default function CartDrawer() {
                   >
                     Enviar pedido por WhatsApp
                   </a>
+                  <p className="text-[11px] text-brand-gray text-center mt-2">
+                    Al enviar aceptas los{" "}
+                    <a href="#terminos" onClick={cerrar} className="underline hover:text-brand-red-text">
+                      términos y condiciones
+                    </a>
+                    .
+                  </p>
                 </>
               )}
             </div>

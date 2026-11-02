@@ -17,6 +17,7 @@ import Ofertas from "./components/Ofertas";
 import CalculadoraAsado from "./components/CalculadoraAsado";
 import FAQ from "./components/FAQ";
 import ProductSheet from "./components/ProductSheet";
+import Legal from "./components/Legal";
 import { useShop } from "./context/useShop";
 import { useCatalogo } from "./context/useCatalogo";
 
@@ -83,6 +84,7 @@ function App() {
       <WhatsappFloat />
       <CartDrawer />
       <ProductSheet />
+      <Legal />
       <StockPanel />
     </>
   );
