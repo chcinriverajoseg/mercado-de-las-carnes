@@ -48,7 +48,7 @@ export default function CategoryNav() {
             value={busqueda}
             onChange={onBuscar}
             placeholder="Buscar corte o producto…"
-            className="w-full bg-brand-bg border border-brand-line focus:border-brand-red outline-none rounded-full pl-9 pr-4 py-2 text-sm text-brand-cream placeholder:text-brand-gray"
+            className="w-full bg-brand-bg border border-brand-line focus:border-brand-red outline-none rounded-full pl-9 pr-4 py-2 text-base sm:text-sm text-brand-cream placeholder:text-brand-gray"
           />
         </label>
 

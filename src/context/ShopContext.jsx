@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ShopContext } from "./shopContext.js";
 import { useCatalogo } from "./useCatalogo";
 import { NEGOCIO, waLink } from "../data/negocio";
-import { parsePrecio, formatCLP, formatCantidad, esPorKilo, PASO_KILO } from "../utils/format";
-import { fechaLarga, proximosDias } from "../utils/horario";
+import { parsePrecio, formatCLP, formatCantidad, esPorKilo, limites, ajustarCantidad } from "../utils/format";
+import { fechaLarga, franjasDe, proximosDias } from "../utils/horario";
 
 // Lectura/escritura segura en localStorage (puede fallar en modo incógnito).
 function leer(clave, porDefecto) {
@@ -38,12 +38,23 @@ export function ShopProvider({ children }) {
   const { todos: todosLosProductos } = useCatalogo();
 
   // El carrito guardado siempre muestra el precio actual del catálogo
-  // (si el dueño cambia un precio en la planilla, se refleja al tiro).
+  // (si el dueño cambia un precio en la planilla, se refleja al tiro) y respeta
+  // el stock y el mínimo. "agotado" = ya no se puede pedir: hay que quitarlo.
   const itemsActuales = useMemo(
     () =>
       items.map((i) => {
         const p = todosLosProductos.find((x) => x.id === i.id);
-        return p ? { ...i, nombre: p.nombre, precioNum: parsePrecio(p.precio) } : i;
+        if (!p) return i;
+        const { min, max, vendible } = limites(p);
+        return {
+          ...i,
+          nombre: p.nombre,
+          precioNum: parsePrecio(p.precio),
+          cantidad: vendible ? ajustarCantidad(p, i.cantidad) : i.cantidad,
+          min,
+          max,
+          agotado: !vendible,
+        };
       }),
     [items, todosLosProductos]
   );
@@ -58,13 +69,13 @@ export function ShopProvider({ children }) {
 
   // cantidad: kg (múltiplo de 0,5) para productos por kilo, unidades para el resto.
   const addItem = (producto, cantidad) => {
-    if (producto.stock === 0) return; // no se agrega algo agotado
+    if (!limites(producto).vendible) return; // no se agrega algo agotado
     const porKilo = esPorKilo(producto.unidad);
     const cant = cantidad ?? 1;
     setItems((prev) => {
       const existe = prev.find((i) => i.id === producto.id);
       if (existe) {
-        return prev.map((i) => (i.id === producto.id ? { ...i, cantidad: i.cantidad + cant } : i));
+        return prev.map((i) => (i.id === producto.id ? { ...i, cantidad: ajustarCantidad(producto, i.cantidad + cant) } : i));
       }
       return [
         ...prev,
@@ -74,7 +85,7 @@ export function ShopProvider({ children }) {
           precioNum: parsePrecio(producto.precio),
           unidad: producto.unidad,
           porKilo,
-          cantidad: cant,
+          cantidad: ajustarCantidad(producto, cant),
         },
       ];
     });
@@ -83,14 +94,17 @@ export function ShopProvider({ children }) {
 
   const removeItem = (id) => setItems((prev) => prev.filter((i) => i.id !== id));
 
-  // Sube o baja un "paso": medio kilo o una unidad.
+  // Sube o baja un "paso": medio kilo o una unidad. No pasa del stock,
+  // y si baja del mínimo el producto sale del carrito.
   const stepItem = (id, direccion) => {
     setItems((prev) =>
       prev
         .map((i) => {
           if (i.id !== id) return i;
-          const paso = i.porKilo ? PASO_KILO : 1;
-          return { ...i, cantidad: Math.round((i.cantidad + direccion * paso) * 10) / 10 };
+          const p = todosLosProductos.find((x) => x.id === id) || { unidad: i.unidad };
+          const { paso, min, max } = limites(p);
+          const nueva = Math.round((ajustarCantidad(p, i.cantidad) + direccion * paso) * 10) / 10;
+          return { ...i, cantidad: nueva < min ? 0 : Math.min(max, nueva) };
         })
         .filter((i) => i.cantidad > 0)
     );
@@ -99,7 +113,8 @@ export function ShopProvider({ children }) {
   const clearCart = () => setItems([]);
 
   const totalItems = itemsActuales.length;
-  const totalPrice = itemsActuales.reduce((s, i) => s + i.precioNum * i.cantidad, 0);
+  const hayAgotados = itemsActuales.some((i) => i.agotado);
+  const totalPrice = itemsActuales.reduce((s, i) => s + (i.agotado ? 0 : i.precioNum * i.cantidad), 0);
   const hayPreciosPorConfirmar = itemsActuales.some((i) => i.precioNum === 0);
 
   // Despacho gratis: cuánto falta para llegar al monto.
@@ -118,7 +133,8 @@ export function ShopProvider({ children }) {
         ? `Retiro en el local (${NEGOCIO.direccion})`
         : `Despacho a: ${datos.direccion.trim() || "(dirección por confirmar)"}`;
     const fechaOk = proximosDias(5).some((d) => d.valor === datos.fecha);
-    const cuando = fechaOk ? fechaLarga(datos.fecha) + (datos.franja ? `, ${datos.franja}` : "") : "Lo antes posible";
+    const franjaOk = fechaOk && franjasDe(datos.fecha).includes(datos.franja);
+    const cuando = fechaOk ? fechaLarga(datos.fecha) + (franjaOk ? `, ${datos.franja}` : "") : "Lo antes posible";
     const costoDespacho = despachoGratis ? " · despacho GRATIS" : " + despacho";
 
     const partes = [
@@ -149,6 +165,7 @@ export function ShopProvider({ children }) {
     totalItems,
     totalPrice,
     hayPreciosPorConfirmar,
+    hayAgotados,
     despachoGratis,
     faltaParaGratis,
     buildWhatsAppUrl,

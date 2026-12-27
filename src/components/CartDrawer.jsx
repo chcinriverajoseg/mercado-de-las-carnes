@@ -2,11 +2,12 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useShop } from "../context/useShop";
 import { formatCLP, formatCantidad } from "../utils/format";
-import { NEGOCIO, FORMAS_PAGO } from "../data/negocio";
-import { proximosDias } from "../utils/horario";
+import { NEGOCIO, FORMAS_PAGO, waLink } from "../data/negocio";
+import { franjasDe, proximosDias } from "../utils/horario";
 
+// 16px en móvil: con letra más chica el iPhone hace zoom al tocar el campo.
 const inputCls =
-  "w-full bg-brand-bg border border-brand-line focus:border-brand-red outline-none rounded-sm px-3 py-2.5 text-sm text-brand-cream placeholder:text-brand-gray";
+  "w-full bg-brand-bg border border-brand-line focus:border-brand-red outline-none rounded-sm px-3 py-2.5 text-base sm:text-sm text-brand-cream placeholder:text-brand-gray";
 
 export default function CartDrawer() {
   const {
@@ -16,6 +17,7 @@ export default function CartDrawer() {
     clearCart,
     totalPrice,
     hayPreciosPorConfirmar,
+    hayAgotados,
     cartOpen,
     closeCart,
     buildWhatsAppUrl,
@@ -30,13 +32,15 @@ export default function CartDrawer() {
   const dias = proximosDias(5);
   // Si la fecha guardada ya pasó, vuelve a "lo antes posible".
   const fechaValida = dias.some((d) => d.valor === datos.fecha) ? datos.fecha : "";
+  const franjas = franjasDe(fechaValida);
+  const franjaValida = franjas.includes(datos.franja) ? datos.franja : "";
   const gratisDesde = NEGOCIO.despachoGratisDesde;
   const avance = gratisDesde ? Math.min(100, (totalPrice / gratisDesde) * 100) : 0;
 
   const bajoMinimo = datos.entrega === "despacho" && totalPrice < NEGOCIO.pedidoMinimo;
   const faltaNombre = !datos.nombre.trim();
   const faltaDireccion = datos.entrega === "despacho" && !datos.direccion.trim();
-  const puedeEnviar = items.length > 0 && !faltaNombre && !faltaDireccion && !bajoMinimo;
+  const puedeEnviar = items.length > 0 && !faltaNombre && !faltaDireccion && !bajoMinimo && !hayAgotados;
 
   const cerrar = () => {
     closeCart();
@@ -117,16 +121,37 @@ export default function CartDrawer() {
                             </span>
                             <button
                               onClick={() => stepItem(item.id, 1)}
+                              disabled={item.agotado || item.cantidad >= item.max}
                               aria-label="Agregar"
-                              className="w-7 h-7 rounded-full border border-brand-line flex items-center justify-center text-sm hover:border-brand-red hover:text-brand-red-text"
+                              className="w-7 h-7 rounded-full border border-brand-line flex items-center justify-center text-sm enabled:hover:border-brand-red enabled:hover:text-brand-red-text disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               +
                             </button>
                           </div>
+                          {item.agotado ? (
+                            <p className="text-[11px] text-amber-400 mt-2">Se agotó. Quítalo para continuar.</p>
+                          ) : (
+                            item.cantidad >= item.max && (
+                              <p className="text-[11px] text-amber-400 mt-2">
+                                Es todo lo disponible.{" "}
+                                <a
+                                  href={waLink(`Hola, necesito más de ${formatCantidad(item.max, item.unidad)} de ${item.nombre}. ¿Tienen?`)}
+                                  target="_blank"
+                                  rel="noopener"
+                                  className="underline underline-offset-2"
+                                >
+                                  ¿Necesitas más?
+                                </a>
+                              </p>
+                            )
+                          )}
+                          {item.min > 1 && !item.agotado && (
+                            <p className="text-[11px] text-brand-gray mt-1">Mínimo {formatCantidad(item.min, item.unidad)}</p>
+                          )}
                         </div>
                         <div className="text-right shrink-0">
                           <p className="text-sm font-semibold text-brand-red-text">
-                            {item.precioNum ? formatCLP(item.precioNum * item.cantidad) : "—"}
+                            {item.precioNum && !item.agotado ? formatCLP(item.precioNum * item.cantidad) : "—"}
                           </p>
                           <button onClick={() => removeItem(item.id)} className="text-xs text-brand-gray hover:text-brand-red-text mt-1.5">
                             Quitar
@@ -146,7 +171,7 @@ export default function CartDrawer() {
                     <input value={datos.nombre} onChange={set("nombre")} autoComplete="name" placeholder="Ej: Carolina" className={inputCls} />
                   </label>
 
-                  <fieldset>
+                  <fieldset className="min-w-0">
                     <legend className="block text-xs font-semibold text-brand-cream-dim mb-1.5">¿Cómo lo quieres recibir?</legend>
                     <div className="grid grid-cols-2 gap-2">
                       {[
@@ -168,7 +193,8 @@ export default function CartDrawer() {
                     </div>
                   </fieldset>
 
-                  <fieldset>
+                  {/* min-w-0: sin esto el fieldset se ensancha con la fila de fechas y el panel se corre de lado */}
+                  <fieldset className="min-w-0">
                     <legend className="block text-xs font-semibold text-brand-cream-dim mb-1.5">
                       ¿Cuándo? {NEGOCIO.despachoTodosLosDias && <span className="font-normal text-brand-gray">· despachamos todos los días</span>}
                     </legend>
@@ -190,10 +216,10 @@ export default function CartDrawer() {
                         </button>
                       ))}
                     </div>
-                    {fechaValida && (
-                      <select value={datos.franja} onChange={set("franja")} aria-label="Horario" className={inputCls + " mt-2"}>
+                    {franjas.length > 0 && (
+                      <select value={franjaValida} onChange={set("franja")} aria-label="Horario" className={inputCls + " mt-2"}>
                         <option value="">Cualquier horario</option>
-                        {NEGOCIO.franjas.map((f) => (
+                        {franjas.map((f) => (
                           <option key={f}>{f}</option>
                         ))}
                       </select>
@@ -280,16 +306,18 @@ export default function CartDrawer() {
               {paso === "carrito" ? (
                 <button
                   onClick={() => setPaso("datos")}
-                  disabled={items.length === 0}
+                  disabled={items.length === 0 || hayAgotados}
                   className="block w-full text-center bg-brand-red hover:bg-[#d81f1a] disabled:bg-brand-panel-2 disabled:text-brand-gray disabled:shadow-none disabled:cursor-not-allowed text-brand-cream font-bold text-sm px-5 py-3 rounded-sm shadow-lg shadow-brand-red/30 transition-all"
                 >
                   Continuar
                 </button>
               ) : (
                 <>
-                  {(faltaNombre || faltaDireccion || bajoMinimo) && (
+                  {(hayAgotados || faltaNombre || faltaDireccion || bajoMinimo) && (
                     <p className="text-[11px] text-amber-400 mb-2">
-                      {faltaNombre
+                      {hayAgotados
+                        ? "Hay productos agotados en tu carrito. Vuelve atrás y quítalos."
+                        : faltaNombre
                         ? "Escribe tu nombre para continuar."
                         : faltaDireccion
                           ? "Escribe la dirección de despacho."

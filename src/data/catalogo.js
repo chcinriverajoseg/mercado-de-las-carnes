@@ -5,12 +5,13 @@
 // está configurada o falla, se usa el catálogo de productos.js tal cual.
 //
 // Columnas de la planilla (la primera fila son los títulos, en cualquier orden):
-//   id | categoria | nombre | precio | unidad | stock | oferta | precio_antes | destacado | mostrar | descripcion | usos
+//   id | categoria | nombre | precio | unidad | stock | minimo | oferta | precio_antes | destacado | mostrar | descripcion | usos
 //
 // - id:           no cambiarlo. Para un producto nuevo, inventa uno que no exista (ej: v50).
 // - categoria:    vacuno, cerdo, pollo, fiambreria, abarrotes o empanadas (solo para productos nuevos).
 // - precio:       13998, $13.998 o "consultar".
-// - stock:        número. 0 = agotado.
+// - stock:        número. 0 = agotado. También es lo máximo que se puede pedir.
+// - minimo:       cantidad mínima por pedido, ej: 10 (columna opcional).
 // - oferta, destacado, mostrar: SI / NO. (mostrar = NO oculta el producto del sitio)
 // - usos:         parrilla, horno, olla, sarten (separados por coma).
 // Las celdas vacías mantienen el valor de productos.js.
@@ -116,6 +117,8 @@ export function aplicarPlanilla(filas, base = BASE) {
     if (unidad) p.unidad = unidad;
     const stock = col(fila, "stock");
     if (stock !== "") p.stock = Math.max(0, parseInt(stock.replace(/[^\d-]/g, ""), 10) || 0);
+    const minimo = parseFloat(col(fila, "minimo").replace(",", "."));
+    if (minimo >= 0) p.minimo = minimo;
     const oferta = siNo(col(fila, "oferta"));
     if (oferta !== undefined) p.oferta = oferta;
     const antes = col(fila, "precio_antes");

@@ -5,7 +5,7 @@ import { CategoryIcon } from "./icons";
 import { fotoProducto } from "../utils/fotos";
 import { USOS, CONSEJOS } from "../data/productos";
 import { waLink } from "../data/negocio";
-import { esPorKilo, formatCantidad, formatCLP, parsePrecio, ofertaInfo, stockInfo, PASO_KILO } from "../utils/format";
+import { formatCantidad, formatCLP, parsePrecio, ofertaInfo, stockInfo, limites, ajustarCantidad } from "../utils/format";
 
 // Ficha de producto: se abre al tocar la foto o el nombre de un producto.
 export default function ProductSheet() {
@@ -51,17 +51,16 @@ export default function ProductSheet() {
 
 function Contenido({ producto, cerrar }) {
   const { addItem } = useShop();
-  const porKilo = esPorKilo(producto.unidad);
-  const paso = porKilo ? PASO_KILO : 1;
-  const [cantidad, setCantidad] = useState(1);
+  const { paso, min, max, vendible } = limites(producto);
+  const [cantidad, setCantidad] = useState(() => ajustarCantidad(producto, 1));
 
   const foto = fotoProducto(producto.nombre);
   const precioNum = parsePrecio(producto.precio);
   const oferta = ofertaInfo(producto);
-  const info = stockInfo(producto.stock);
-  const agotado = producto.stock === 0;
+  const agotado = !vendible;
+  const info = stockInfo(agotado ? 0 : producto.stock);
 
-  const cambiar = (dir) => setCantidad((c) => Math.max(paso, Math.round((c + dir * paso) * 10) / 10));
+  const cambiar = (dir) => setCantidad((c) => ajustarCantidad(producto, Math.round((c + dir * paso) * 10) / 10));
 
   return (
     <div className="grid sm:grid-cols-2">
@@ -145,22 +144,31 @@ function Contenido({ producto, cerrar }) {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => cambiar(-1)}
+                  disabled={cantidad <= min}
                   aria-label="Menos"
-                  className="w-9 h-9 rounded-full border border-brand-line hover:border-brand-red hover:text-brand-red-text"
+                  className="w-9 h-9 rounded-full border border-brand-line enabled:hover:border-brand-red enabled:hover:text-brand-red-text disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   −
                 </button>
                 <span className="min-w-[4.5rem] text-center font-semibold">{formatCantidad(cantidad, producto.unidad)}</span>
                 <button
                   onClick={() => cambiar(1)}
+                  disabled={cantidad >= max}
                   aria-label="Más"
-                  className="w-9 h-9 rounded-full border border-brand-line hover:border-brand-red hover:text-brand-red-text"
+                  className="w-9 h-9 rounded-full border border-brand-line enabled:hover:border-brand-red enabled:hover:text-brand-red-text disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   +
                 </button>
               </div>
               {precioNum > 0 && <span className="font-display text-xl">{formatCLP(precioNum * cantidad)}</span>}
             </div>
+          )}
+
+          {!agotado && (min > 1 || cantidad >= max) && (
+            <p className="text-[11px] text-amber-400 mb-3">
+              {min > 1 && `Mínimo ${formatCantidad(min, producto.unidad)}. `}
+              {cantidad >= max && "Es todo lo disponible: si necesitas más, escríbenos."}
+            </p>
           )}
 
           <button

@@ -35,7 +35,17 @@ export const NEGOCIO = {
   },
 
   // Franjas para programar despacho o retiro
-  franjas: ["Mañana (10:00 – 13:00)", "Tarde (15:00 – 19:00)"],
+  // (cada día solo se ofrecen las que caben dentro de su horario de atención)
+  franjas: [
+    { nombre: "Mañana", desde: "10:00", hasta: "13:00" },
+    { nombre: "Tarde", desde: "15:00", hasta: "19:00" },
+  ],
+
+  // Feriados irrenunciables: el local cierra todos los años ("MM-DD").
+  // Si algún año atienden (solo dueños o familia), borrar esa fecha.
+  feriadosCerrados: ["01-01", "05-01", "09-18", "09-19", "12-25"],
+  // Otros días puntuales sin atención ("AAAA-MM-DD"), ej: vacaciones o inventario.
+  fechasCerradas: [],
 };
 
 // Planilla de Google con precios, stock y ofertas (ver README → "Planilla de precios").

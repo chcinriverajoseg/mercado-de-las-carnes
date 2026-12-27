@@ -20,6 +20,7 @@ npm run lint
 | Quiero cambiar…                         | Archivo                               |
 | --------------------------------------- | ------------------------------------- |
 | Número de WhatsApp, dirección, horarios, zona, pedido mínimo, despacho gratis, franjas de entrega | `NEGOCIO` en `src/data/negocio.js` |
+| Feriados y días cerrados (no se ofrecen para entrega) | `feriadosCerrados` y `fechasCerradas` en `src/data/negocio.js` |
 | Instagram, grupo de WhatsApp, reseñas de Google (vacío = no se muestra) | `REDES` en `src/data/negocio.js` |
 | Ofertas (`oferta: true`, `precioAntes`) y usos de cada corte | `src/data/productos.js` |
 | Precios, stock y ofertas del día a día | **Planilla de Google** (ver abajo) |
@@ -39,7 +40,8 @@ El sitio la lee al abrirse; Google tarda unos 5 minutos en publicar cada cambio.
 3. *Archivo → Compartir → Publicar en la web* → elegir la hoja → formato **Valores separados por comas (.csv)** → *Publicar*. Copiar el enlace.
 4. Pegar el enlace en `PLANILLA_URL` de `src/data/negocio.js`, commit y push.
 
-**Columnas:** `id` (no cambiar) · `precio` (13998, $13.998 o consultar) · `stock` (0 = agotado) ·
+**Columnas:** `id` (no cambiar) · `precio` (13998, $13.998 o consultar) · `stock` (0 = agotado; también es el máximo que se puede pedir) ·
+`minimo` (opcional: cantidad mínima por pedido, ej. 10) ·
 `oferta`, `destacado`, `mostrar` (SI/NO; mostrar NO oculta el producto) · `precio_antes` (muestra "Ahorras X%") ·
 `descripcion` · `usos` (parrilla, horno, olla, sarten). Celda vacía = se mantiene lo de `productos.js`.
 **Producto nuevo:** agregar una fila con un `id` nuevo (ej. `v50`), su `categoria` (vacuno, cerdo, pollo, fiambreria, abarrotes, empanadas) y `nombre`.
@@ -69,6 +71,7 @@ Convierte todas las fotos de `src/assets/productos/` a `.webp` de máximo 1000 p
 ### Stock
 
 `stock: 0` = Agotado (no se puede agregar) · `1–6` = "Últimas unidades" · más = Disponible.
+El carrito no deja pedir más que el stock, así que conviene mantenerlo al día en la planilla.
 
 ## Funcionalidades
 

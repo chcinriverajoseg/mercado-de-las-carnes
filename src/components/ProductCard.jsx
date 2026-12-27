@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { CategoryIcon } from "./icons";
 import { useShop } from "../context/useShop";
 import { fotoProducto } from "../utils/fotos";
-import { stockInfo, esPorKilo, formatCantidad, formatCLP, parsePrecio, ofertaInfo } from "../utils/format";
+import { stockInfo, esPorKilo, limites, formatCantidad, formatCLP, parsePrecio, ofertaInfo } from "../utils/format";
 import { USOS } from "../data/productos";
 
 const fadeUp = {
@@ -19,10 +19,15 @@ const PESOS = [0.5, 1, 2];
 export default function ProductCard({ producto, categoriaId, alterna = false, index = 0, conMarco = false }) {
   const { addItem, openFicha } = useShop();
   const porKilo = esPorKilo(producto.unidad);
-  const [cantidad, setCantidad] = useState(1);
+  const [elegida, setCantidad] = useState(1);
 
-  const info = stockInfo(producto.stock);
-  const agotado = producto.stock === 0;
+  // Pesos que se pueden pedir según el mínimo y el stock (ej: oferta desde 10 kg).
+  const { min, max, vendible } = limites(producto);
+  const pesosOk = PESOS.filter((p) => p >= min && p <= max);
+  const pesos = pesosOk.length ? pesosOk : [min];
+  const cantidad = pesos.includes(elegida) ? elegida : pesos[0];
+  const agotado = !vendible;
+  const info = stockInfo(agotado ? 0 : producto.stock);
   const foto = fotoProducto(producto.nombre);
   const precioNum = parsePrecio(producto.precio);
   const oferta = ofertaInfo(producto);
@@ -122,7 +127,7 @@ export default function ProductCard({ producto, categoriaId, alterna = false, in
 
         {porKilo && !agotado && (
           <div className="grid grid-cols-3 gap-1 sm:gap-1.5 mb-2 sm:mb-2.5" role="group" aria-label={"Cantidad de " + producto.nombre}>
-            {PESOS.map((p) => (
+            {pesos.map((p) => (
               <button
                 key={p}
                 type="button"
@@ -135,6 +140,7 @@ export default function ProductCard({ producto, categoriaId, alterna = false, in
                     : "border-brand-line text-brand-cream-dim hover:border-brand-red/60")
                 }
               >
+                {min > 1 ? "Mín. " : ""}
                 {formatCantidad(p, producto.unidad)}
               </button>
             ))}
@@ -142,7 +148,7 @@ export default function ProductCard({ producto, categoriaId, alterna = false, in
         )}
 
         <button
-          onClick={() => addItem(producto, porKilo ? cantidad : 1)}
+          onClick={() => addItem(producto, porKilo ? cantidad : min)}
           disabled={agotado}
           className={
             "w-full text-[11px] sm:text-xs font-bold uppercase tracking-wide px-2 sm:px-4 py-2.5 rounded-sm transition-all " +

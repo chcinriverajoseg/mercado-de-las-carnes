@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import Mascota from "./Mascota";
 import { useShop } from "../context/useShop";
 import { useCatalogo } from "../context/useCatalogo";
-import { formatCLP, formatCantidad, parsePrecio, esPorKilo } from "../utils/format";
+import { formatCLP, formatCantidad, parsePrecio, esPorKilo, limites } from "../utils/format";
 
 // Gramos de carne cruda por adulto según apetito. Un niño cuenta como medio adulto.
 const APETITOS = {
@@ -29,13 +29,13 @@ const GRUPOS = {
 const ID_CARBON = "a3"; // bolsa de 4 kg
 const ID_EMPANADA = "e1";
 
-// Opciones de cada grupo: productos para parrilla, por kilo y con stock.
+// Opciones de cada grupo: productos para parrilla, por kilo, con stock y sin mínimo de compra.
 function opcionesDe(grupo, { categorias, buscar }) {
   const g = GRUPOS[grupo];
   const lista = g.ids
     ? g.ids.map(buscar).filter(Boolean)
     : categorias.find((c) => c.id === g.categoria).productos.filter((p) => p.usos?.includes("parrilla"));
-  return lista.filter((p) => p.stock > 0 && esPorKilo(p.unidad) && parsePrecio(p.precio) > 0);
+  return lista.filter((p) => p.stock > 0 && esPorKilo(p.unidad) && limites(p).min <= 0.5 && parsePrecio(p.precio) > 0);
 }
 
 const redondearMedio = (kg) => Math.max(0.5, Math.round(kg * 2) / 2);
@@ -84,33 +84,36 @@ export default function CalculadoraAsado() {
     const filas = Object.entries(ESTILOS[estilo].reparto).map(([grupo, parte]) => {
       const opciones = opcionesDe(grupo, catalogo);
       const producto = opciones.find((p) => p.id === elegidos[grupo]) || opciones[0];
-      const kg = redondearMedio(totalKg * parte);
-      return { grupo, opciones, producto, cantidad: kg, subtotal: producto ? parsePrecio(producto.precio) * kg : 0 };
+      // Nunca más que el stock del corte.
+      const kg = producto ? Math.min(producto.stock, redondearMedio(totalKg * parte)) : 0;
+      return { grupo, opciones, producto, cantidad: kg, subtotal: 0 };
     });
-    // Al redondear a medio kilo puede faltar carne: se suma al grupo principal hasta cubrir el total.
+    // Si falta carne (por redondeo o por stock) se suma al primer grupo que aún tenga, hasta cubrir el total.
     let kgCarne = filas.reduce((s, f) => s + f.cantidad, 0);
-    const principal = filas.find((f) => f.producto);
-    while (principal && kgCarne < totalKg - 0.25) {
-      principal.cantidad += 0.5;
+    while (kgCarne < totalKg - 0.25) {
+      const conStock = filas.find((f) => f.producto && f.cantidad < f.producto.stock);
+      if (!conStock) break;
+      conStock.cantidad += 0.5;
       kgCarne += 0.5;
     }
+    const faltaKg = kgCarne < totalKg - 0.25 ? redondearMedio(totalKg - kgCarne) : 0;
     filas.forEach((f) => (f.subtotal = f.producto ? parsePrecio(f.producto.precio) * f.cantidad : 0));
 
     const extras = [];
     const carbon = catalogo.buscar(ID_CARBON);
     if (conCarbon && carbon?.stock > 0) {
-      const bolsas = Math.max(1, Math.ceil(kgCarne / 4));
+      const bolsas = Math.min(carbon.stock, Math.max(1, Math.ceil(kgCarne / 4)));
       extras.push({ producto: carbon, cantidad: bolsas, subtotal: parsePrecio(carbon.precio) * bolsas });
     }
     const empanada = catalogo.buscar(ID_EMPANADA);
     if (conEmpanadas && empanada?.stock > 0) {
-      const n = adultos + ninos;
+      const n = Math.min(empanada.stock, adultos + ninos);
       extras.push({ producto: empanada, cantidad: n, subtotal: parsePrecio(empanada.precio) * n });
     }
 
     const total = [...filas, ...extras].reduce((s, f) => s + f.subtotal, 0);
     const comensales = adultos + ninos;
-    return { filas: filas.filter((f) => f.producto), extras, kgCarne, total, porPersona: comensales ? total / comensales : 0 };
+    return { filas: filas.filter((f) => f.producto), extras, kgCarne, faltaKg, total, porPersona: comensales ? total / comensales : 0 };
   }, [adultos, ninos, apetito, estilo, elegidos, conCarbon, conEmpanadas, catalogo]);
 
   const agregarTodo = () => {
@@ -209,7 +212,7 @@ export default function CalculadoraAsado() {
                       value={f.producto.id}
                       onChange={(e) => setElegidos((x) => ({ ...x, [f.grupo]: e.target.value }))}
                       aria-label={"Corte de " + GRUPOS[f.grupo].nombre}
-                      className="w-full bg-transparent border-b border-brand-line focus:border-brand-red outline-none py-1 text-sm font-semibold text-brand-cream"
+                      className="w-full bg-transparent border-b border-brand-line focus:border-brand-red outline-none py-1 text-base sm:text-sm font-semibold text-brand-cream"
                     >
                       {f.opciones.map((p) => (
                         <option key={p.id} value={p.id} className="bg-brand-panel">
@@ -234,6 +237,12 @@ export default function CalculadoraAsado() {
                 </li>
               ))}
             </ul>
+
+            {plan.faltaKg > 0 && (
+              <p className="mt-5 text-xs text-amber-400">
+                Con el stock de estos cortes faltan {formatCantidad(plan.faltaKg, "/ kilo")}. Agrega otros cortes o escríbenos por WhatsApp.
+              </p>
+            )}
 
             <div className="mt-6 pt-5 border-t border-brand-line">
               <div className="flex items-baseline justify-between">

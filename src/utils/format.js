@@ -27,6 +27,22 @@ export function formatCantidad(cantidad, unidad) {
   return `${cantidad.toLocaleString("es-CL")} kg`;
 }
 
+// Cuánto se puede pedir de un producto: { paso, min, max, vendible }
+// - min: "minimo" del producto (ej: 10 kg en la oferta por volumen) o un paso.
+// - max: el stock de la planilla.
+export function limites(producto) {
+  const paso = esPorKilo(producto.unidad) ? PASO_KILO : 1;
+  const min = Math.max(paso, Number(producto.minimo) || 0);
+  const max = producto.stock ?? Infinity;
+  return { paso, min, max, vendible: max >= min };
+}
+
+// Deja una cantidad dentro de lo que se puede pedir.
+export function ajustarCantidad(producto, cantidad) {
+  const { min, max } = limites(producto);
+  return Math.min(max, Math.max(min, cantidad));
+}
+
 // Umbral para mostrar "Últimas unidades".
 const UMBRAL_POCAS = 6;
 

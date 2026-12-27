@@ -34,10 +34,29 @@ export function ahoraChile(fecha = new Date()) {
   };
 }
 
+// "2026-12-31" + 1 -> "2027-01-01" (se calcula en UTC para no depender del teléfono)
+function sumarDias(fechaISO, n) {
+  const d = new Date(fechaISO + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+const diaSemana = (fechaISO) => new Date(fechaISO + "T12:00:00Z").getUTCDay();
+
+function textoFecha(fechaISO, opciones) {
+  return new Date(fechaISO + "T12:00:00Z").toLocaleDateString("es-CL", { ...opciones, timeZone: "UTC" });
+}
+
+// Horario de una fecha: ["09:30", "19:30"], o null si ese día no se atiende.
+export function horarioDe(fechaISO) {
+  if (NEGOCIO.feriadosCerrados.includes(fechaISO.slice(5)) || NEGOCIO.fechasCerradas.includes(fechaISO)) return null;
+  return NEGOCIO.horarioSemana[diaSemana(fechaISO)] || null;
+}
+
 // Estado del local: { abierto, texto }
 export function estadoLocal(fecha = new Date()) {
-  const { dia, minutos } = ahoraChile(fecha);
-  const hoy = NEGOCIO.horarioSemana[dia];
+  const { fechaISO, minutos } = ahoraChile(fecha);
+  const hoy = horarioDe(fechaISO);
   if (hoy) {
     const [abre, cierra] = hoy.map(aMinutos);
     if (minutos >= abre && minutos < cierra) return { abierto: true, texto: `Abierto ahora · cierra a las ${hoy[1]}` };
@@ -45,51 +64,55 @@ export function estadoLocal(fecha = new Date()) {
   }
   // Buscar el próximo día con horario
   for (let i = 1; i <= 7; i++) {
-    const d = (dia + i) % 7;
-    const h = NEGOCIO.horarioSemana[d];
-    if (h) return { abierto: false, texto: `Cerrado · abre ${i === 1 ? "mañana" : "el " + DIAS[d]} a las ${h[0]}` };
+    const f = sumarDias(fechaISO, i);
+    const h = horarioDe(f);
+    if (h) return { abierto: false, texto: `Cerrado · abre ${i === 1 ? "mañana" : "el " + DIAS[diaSemana(f)]} a las ${h[0]}` };
   }
   return { abierto: false, texto: "Cerrado" };
 }
 
 // ¿Todavía se alcanza a entregar hoy? (al menos 1 hora antes del cierre)
 export function alcanzaHoy(fecha = new Date()) {
-  const { dia, minutos } = ahoraChile(fecha);
-  const hoy = NEGOCIO.horarioSemana[dia];
+  const { fechaISO, minutos } = ahoraChile(fecha);
+  const hoy = horarioDe(fechaISO);
   return Boolean(hoy) && minutos < aMinutos(hoy[1]) - 60;
 }
 
-// Próximos días para elegir entrega: [{ valor: "2026-10-26", etiqueta: "Hoy" }, …]
+// Próximos días con atención para elegir entrega: [{ valor: "2026-10-26", etiqueta: "Hoy" }, …]
 export function proximosDias(cantidad = 6, fecha = new Date()) {
   const { fechaISO } = ahoraChile(fecha);
-  const base = new Date(fechaISO + "T12:00:00");
   const lista = [];
-  for (let i = 0; i < cantidad + 1; i++) {
+  // Mira hasta 2 semanas adelante: los días cerrados se saltan.
+  for (let i = 0; i <= 14 && lista.length < cantidad; i++) {
     if (i === 0 && !alcanzaHoy(fecha)) continue;
-    const d = new Date(base);
-    d.setDate(base.getDate() + i);
-    if (!NEGOCIO.horarioSemana[d.getDay()]) continue;
-    const valor = d.toISOString().slice(0, 10);
+    const valor = sumarDias(fechaISO, i);
+    if (!horarioDe(valor)) continue;
     const etiqueta =
       i === 0
         ? "Hoy"
         : i === 1
           ? "Mañana"
-          : d
-              .toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short" })
-              .replace(/^./, (c) => c.toUpperCase());
+          : textoFecha(valor, { weekday: "short", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase());
     lista.push({ valor, etiqueta });
-    if (lista.length >= cantidad) break;
   }
   return lista;
+}
+
+// Franjas que se pueden cumplir en una fecha: ["Mañana (10:00 – 13:00)", …]
+// Deben caber en el horario de ese día y, si es hoy, quedar al menos 1 hora.
+export function franjasDe(valor, fecha = new Date()) {
+  const horario = valor && horarioDe(valor);
+  if (!horario) return [];
+  const [abre, cierra] = horario.map(aMinutos);
+  const { fechaISO, minutos } = ahoraChile(fecha);
+  return NEGOCIO.franjas
+    .filter((f) => aMinutos(f.desde) >= abre && aMinutos(f.hasta) <= cierra)
+    .filter((f) => valor !== fechaISO || minutos < aMinutos(f.hasta) - 60)
+    .map((f) => `${f.nombre} (${f.desde} – ${f.hasta})`);
 }
 
 // "2026-10-27" -> "martes 27 de octubre"
 export function fechaLarga(valor) {
   if (!valor) return "";
-  return new Date(valor + "T12:00:00").toLocaleDateString("es-CL", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  return textoFecha(valor, { weekday: "long", day: "numeric", month: "long" });
 }

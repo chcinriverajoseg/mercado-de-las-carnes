@@ -6,6 +6,8 @@
 // "usos": para qué sirve el corte → "parrilla", "horno", "olla", "sarten".
 //   Se usan para los filtros de cada categoría y la calculadora de asado.
 // "stock" es referencial: 0 = agotado, 1 a 6 = "Últimas unidades", más = disponible.
+// "minimo": cantidad mínima por pedido (kg o unidades). Sin "minimo" = desde ½ kg o 1 unidad.
+// El carrito no deja pedir más que el "stock".
 // Ajústalo a mano o reemplázalo por datos reales cuando exista un backend.
 // Fotos: ver src/utils/fotos.js (se asignan solas por nombre de archivo).
 
@@ -93,7 +95,7 @@ export const categorias = [
       { id: "p1", nombre: "Panita", desc: "Hígado de pollo para saltear o preparar paté casero.", precio: "$2.298", unidad: "/ kilo", stock: 10, usos: ["sarten"] },
       { id: "p2", nombre: "Patita de pollo", desc: "Para caldos y sopas.", precio: "$1.698", unidad: "/ kilo", stock: 10, usos: ["olla"] },
       { id: "p3", nombre: "Pechuga deshuesada", desc: "Pechuga sin hueso ni piel, para la plancha, milanesa o el horno.", precio: "$5.498", unidad: "/ kilo", destacado: true, stock: 10, usos: ["sarten", "horno", "parrilla"] },
-      { id: "p4", nombre: "Pechuga deshuesada (oferta +10 kg)", desc: "Precio especial al comprar 10 kg o más.", precio: "$4.798", unidad: "/ kilo", stock: 10, usos: ["sarten", "horno", "parrilla"] },
+      { id: "p4", nombre: "Pechuga deshuesada (oferta +10 kg)", desc: "Precio especial al comprar 10 kg o más.", precio: "$4.798", unidad: "/ kilo", minimo: 10, stock: 10, usos: ["sarten", "horno", "parrilla"] },
       { id: "p5", nombre: "Pechuga entera", desc: "Pechuga con hueso, para hornear o cocer.", precio: "$4.998", unidad: "/ kilo", stock: 10, usos: ["horno", "sarten"] },
       { id: "p6", nombre: "Pollo entero", desc: "Pollo entero, listo para hornear.", precio: "Consultar", unidad: "/ kilo", stock: 0, usos: ["horno"] },
       { id: "p7", nombre: "Trutro alas", desc: "Alitas para el horno o la parrilla.", precio: "$4.480", unidad: "/ kilo", stock: 10, usos: ["horno", "parrilla"] },

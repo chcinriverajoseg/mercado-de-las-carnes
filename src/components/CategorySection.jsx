@@ -115,7 +115,7 @@ export default function CategorySection({ id, nombre, descripcion, productos, al
             <select
               value={criterio}
               onChange={(e) => setCriterio(e.target.value)}
-              className="bg-brand-bg border border-brand-line focus:border-brand-red outline-none rounded-sm px-2.5 py-1.5 text-xs text-brand-cream"
+              className="bg-brand-bg border border-brand-line focus:border-brand-red outline-none rounded-sm px-2.5 py-1.5 text-base sm:text-xs text-brand-cream"
             >
               {Object.entries(ORDENES).map(([v, t]) => (
                 <option key={v} value={v}>

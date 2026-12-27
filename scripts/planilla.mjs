@@ -5,7 +5,7 @@
 import { writeFile } from "node:fs/promises";
 import { categorias } from "../src/data/productos.js";
 
-const COLUMNAS = ["id", "categoria", "nombre", "precio", "unidad", "stock", "oferta", "precio_antes", "destacado", "mostrar", "descripcion", "usos"];
+const COLUMNAS = ["id", "categoria", "nombre", "precio", "unidad", "stock", "minimo", "oferta", "precio_antes", "destacado", "mostrar", "descripcion", "usos"];
 
 const numero = (precio) => String(precio).replace(/[^\d]/g, "") || "consultar";
 const siNo = (v) => (v ? "SI" : "NO");
@@ -24,6 +24,7 @@ for (const c of categorias) {
       numero(p.precio),
       String(p.unidad).replace(/^\/\s*/, ""),
       p.stock ?? 10,
+      p.minimo ?? "",
       siNo(p.oferta),
       p.precioAntes ? numero(p.precioAntes) : "",
       siNo(p.destacado),
