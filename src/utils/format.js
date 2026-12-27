@@ -33,7 +33,7 @@ export function formatCantidad(cantidad, unidad) {
 export function limites(producto) {
   const paso = esPorKilo(producto.unidad) ? PASO_KILO : 1;
   const min = Math.max(paso, Number(producto.minimo) || 0);
-  const max = producto.stock ?? Infinity;
+  const max = Math.floor((producto.stock ?? Infinity) / paso) * paso; // 2,3 kg de stock -> hasta 2 kg
   return { paso, min, max, vendible: max >= min };
 }
 

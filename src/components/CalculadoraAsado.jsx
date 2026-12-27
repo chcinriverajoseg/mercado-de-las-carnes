@@ -35,7 +35,7 @@ function opcionesDe(grupo, { categorias, buscar }) {
   const lista = g.ids
     ? g.ids.map(buscar).filter(Boolean)
     : categorias.find((c) => c.id === g.categoria).productos.filter((p) => p.usos?.includes("parrilla"));
-  return lista.filter((p) => p.stock > 0 && esPorKilo(p.unidad) && limites(p).min <= 0.5 && parsePrecio(p.precio) > 0);
+  return lista.filter((p) => limites(p).vendible && esPorKilo(p.unidad) && limites(p).min <= 0.5 && parsePrecio(p.precio) > 0);
 }
 
 const redondearMedio = (kg) => Math.max(0.5, Math.round(kg * 2) / 2);
@@ -85,13 +85,13 @@ export default function CalculadoraAsado() {
       const opciones = opcionesDe(grupo, catalogo);
       const producto = opciones.find((p) => p.id === elegidos[grupo]) || opciones[0];
       // Nunca más que el stock del corte.
-      const kg = producto ? Math.min(producto.stock, redondearMedio(totalKg * parte)) : 0;
+      const kg = producto ? Math.min(limites(producto).max, redondearMedio(totalKg * parte)) : 0;
       return { grupo, opciones, producto, cantidad: kg, subtotal: 0 };
     });
     // Si falta carne (por redondeo o por stock) se suma al primer grupo que aún tenga, hasta cubrir el total.
     let kgCarne = filas.reduce((s, f) => s + f.cantidad, 0);
     while (kgCarne < totalKg - 0.25) {
-      const conStock = filas.find((f) => f.producto && f.cantidad < f.producto.stock);
+      const conStock = filas.find((f) => f.producto && f.cantidad < limites(f.producto).max);
       if (!conStock) break;
       conStock.cantidad += 0.5;
       kgCarne += 0.5;

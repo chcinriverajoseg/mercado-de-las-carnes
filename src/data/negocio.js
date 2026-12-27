@@ -22,6 +22,7 @@ export const NEGOCIO = {
   horarios: [
     { dia: "Lunes a sábado", horas: "09:30 – 19:30" },
     { dia: "Domingo", horas: "10:00 – 15:00" },
+    { dia: "Feriados irrenunciables", horas: "Cerrado" },
   ],
   // Horario para calcular "Abierto ahora" (0 = domingo … 6 = sábado)
   horarioSemana: {

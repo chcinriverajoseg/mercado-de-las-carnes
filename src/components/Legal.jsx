@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NEGOCIO, LEGAL, FORMAS_PAGO, waLink } from "../data/negocio";
+import { useDialogo } from "../utils/useDialogo";
 import { formatCLP } from "../utils/format";
 
 // Páginas legales que se abren sobre el sitio con #terminos, #privacidad o #cambios.
@@ -166,12 +167,7 @@ export default function Legal() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  useEffect(() => {
-    if (!pagina) return;
-    const onKey = (e) => e.key === "Escape" && cerrar();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [pagina]);
+  const dialogo = useDialogo(Boolean(pagina), cerrar);
 
   function cerrar() {
     // Quita el #… de la URL sin saltar al inicio de la página.
@@ -194,6 +190,8 @@ export default function Legal() {
           />
           <div className="fixed inset-0 z-[96] flex items-end sm:items-center justify-center sm:p-4 pointer-events-none">
             <motion.div
+              ref={dialogo}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label={actual.titulo}
@@ -201,7 +199,7 @@ export default function Legal() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
               transition={{ type: "tween", duration: 0.22 }}
-              className="pointer-events-auto w-full sm:max-w-2xl max-h-[90vh] flex flex-col bg-brand-panel border border-brand-line rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-black/60"
+              className="outline-none pointer-events-auto w-full sm:max-w-2xl max-h-[90vh] flex flex-col bg-brand-panel border border-brand-line rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-black/60"
             >
               <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-brand-line">
                 <div>

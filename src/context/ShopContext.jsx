@@ -44,7 +44,7 @@ export function ShopProvider({ children }) {
     () =>
       items.map((i) => {
         const p = todosLosProductos.find((x) => x.id === i.id);
-        if (!p) return i;
+        if (!p) return { ...i, agotado: true }; // lo sacaron del catálogo o lo ocultaron en la planilla
         const { min, max, vendible } = limites(p);
         return {
           ...i,

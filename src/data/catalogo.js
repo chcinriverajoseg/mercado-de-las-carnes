@@ -53,6 +53,12 @@ export function parseCSV(texto) {
   return filas.filter((f) => f.some((c) => c.trim() !== ""));
 }
 
+// Stock de la planilla: "10", "10 kg", "2,5", "2.5" o "1.000" (mil). Texto o negativo = 0.
+function numeroStock(v) {
+  const t = String(v).replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+  return Math.max(0, parseFloat(t) || 0);
+}
+
 const clave = (t) => normalizar(t).trim().replace(/\s+/g, "_");
 const siNo = (v) => {
   const t = normalizar(v).trim();
@@ -116,7 +122,7 @@ export function aplicarPlanilla(filas, base = BASE) {
     const unidad = unidadTexto(col(fila, "unidad"));
     if (unidad) p.unidad = unidad;
     const stock = col(fila, "stock");
-    if (stock !== "") p.stock = Math.max(0, parseInt(stock.replace(/[^\d-]/g, ""), 10) || 0);
+    if (stock !== "") p.stock = numeroStock(stock);
     const minimo = parseFloat(col(fila, "minimo").replace(",", "."));
     if (minimo >= 0) p.minimo = minimo;
     const oferta = siNo(col(fila, "oferta"));

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useShop } from "../context/useShop";
+import { useDialogo } from "../utils/useDialogo";
 import { CategoryIcon } from "./icons";
 import { fotoProducto } from "../utils/fotos";
 import { USOS, CONSEJOS } from "../data/productos";
@@ -11,12 +12,7 @@ import { formatCantidad, formatCLP, parsePrecio, ofertaInfo, stockInfo, limites,
 export default function ProductSheet() {
   const { ficha, closeFicha } = useShop();
 
-  useEffect(() => {
-    if (!ficha) return;
-    const onKey = (e) => e.key === "Escape" && closeFicha();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [ficha, closeFicha]);
+  const dialogo = useDialogo(Boolean(ficha), closeFicha);
 
   return (
     <AnimatePresence>
@@ -31,6 +27,8 @@ export default function ProductSheet() {
           />
           <div className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-4 pointer-events-none">
             <motion.div
+              ref={dialogo}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label={ficha.nombre}
@@ -38,7 +36,7 @@ export default function ProductSheet() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
               transition={{ type: "tween", duration: 0.22 }}
-              className="pointer-events-auto w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto bg-brand-panel border border-brand-line rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-black/60"
+              className="outline-none pointer-events-auto w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto bg-brand-panel border border-brand-line rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-black/60"
             >
               <Contenido key={ficha.id} producto={ficha} cerrar={closeFicha} />
             </motion.div>

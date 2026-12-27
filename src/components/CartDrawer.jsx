@@ -134,7 +134,7 @@ export default function CartDrawer() {
                             </button>
                           </div>
                           {item.agotado ? (
-                            <p className="text-[11px] text-amber-400 mt-2">Se agotó. Quítalo para continuar.</p>
+                            <p className="text-[11px] text-amber-400 mt-2">Ya no está disponible. Quítalo para continuar.</p>
                           ) : (
                             item.cantidad >= item.max && (
                               <p className="text-[11px] text-amber-400 mt-2">
@@ -321,7 +321,7 @@ export default function CartDrawer() {
                   {(hayAgotados || faltaNombre || faltaDireccion || bajoMinimo) && (
                     <p className="text-[11px] text-amber-400 mb-2">
                       {hayAgotados
-                        ? "Hay productos agotados en tu carrito. Vuelve atrás y quítalos."
+                        ? "Hay productos no disponibles en tu carrito. Vuelve atrás y quítalos."
                         : faltaNombre
                         ? "Escribe tu nombre para continuar."
                         : faltaDireccion
