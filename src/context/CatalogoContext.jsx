@@ -17,8 +17,9 @@ function leerGuardado() {
 
 // Carga los precios de la planilla de Google. Mientras llega, muestra la última
 // versión guardada en el navegador (o el catálogo del código, la primera vez).
-export function CatalogoProvider({ children }) {
-  const [filas, setFilas] = useState(() => (PLANILLA_URL ? leerGuardado() : null));
+// filasIniciales: la planilla ya leída; solo se usa al generar el HTML (prerender).
+export function CatalogoProvider({ children, filasIniciales = null }) {
+  const [filas, setFilas] = useState(() => filasIniciales ?? (PLANILLA_URL ? leerGuardado() : null));
   const [fuente, setFuente] = useState(() => (filas ? "guardado" : "codigo"));
 
   useEffect(() => {

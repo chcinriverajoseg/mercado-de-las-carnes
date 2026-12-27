@@ -36,7 +36,8 @@ function ordenar(lista, criterio) {
 }
 
 export default function CategorySection({ id, nombre, descripcion, productos, alterna, bgImage }) {
-  const [verTodos, setVerTodos] = useState(false);
+  // Al generar el HTML (prerender) van todos los productos, para que Google los lea.
+  const [verTodos, setVerTodos] = useState(import.meta.env.SSR);
   const [uso, setUso] = useState(""); // "" = todos
   const [criterio, setCriterio] = useState("relevancia");
 

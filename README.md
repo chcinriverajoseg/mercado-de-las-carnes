@@ -11,7 +11,7 @@ Catálogo online de la carnicería Mercado de las Carnes (Concón). El cliente a
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # genera dist/
+npm run build    # genera dist/ con el catálogo ya escrito en el HTML (para Google)
 npm run lint
 ```
 

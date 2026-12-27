@@ -152,6 +152,7 @@ const CONTENIDO = {
 };
 
 const leerHash = () => {
+  if (typeof window === "undefined") return null; // al generar el HTML no hay navegador
   const h = window.location.hash.replace("#", "");
   return PAGINAS.includes(h) ? h : null;
 };

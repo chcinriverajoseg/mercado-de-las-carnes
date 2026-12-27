@@ -54,7 +54,13 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>Activa JavaScript para ver el catálogo de Mercado de las Carnes.</noscript>
+    <noscript>
+      <style>
+        #root .fixed.inset-0 { display: none !important; }
+        #root * { opacity: 1 !important; transform: none !important; }
+      </style>
+      Activa JavaScript para armar tu pedido en Mercado de las Carnes.
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
