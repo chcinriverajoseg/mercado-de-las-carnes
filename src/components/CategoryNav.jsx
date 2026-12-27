@@ -1,8 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { useCatalogo } from "../context/useCatalogo";
 import { useShop } from "../context/useShop";
 
 const estiloBase =
-  "whitespace-nowrap text-xs font-semibold tracking-wide uppercase px-4 py-2 rounded-full border transition-all";
+  "shrink-0 whitespace-nowrap text-xs font-semibold tracking-wide uppercase px-4 py-2 rounded-full border transition-all";
 const estiloLink =
   estiloBase +
   " border-brand-line bg-brand-panel-2 text-brand-cream-dim hover:border-brand-red hover:text-brand-red-text hover:shadow-md hover:shadow-brand-red/20";
@@ -15,6 +16,22 @@ function irA(id) {
 export default function CategoryNav() {
   const { busqueda, setBusqueda } = useShop();
   const { categorias, ofertas } = useCatalogo();
+
+  // En pantallas chicas la fila se desliza: se muestra una flecha mientras quede algo a la derecha.
+  const filaRef = useRef(null);
+  const [hayMas, setHayMas] = useState(false);
+  useEffect(() => {
+    const fila = filaRef.current;
+    const revisar = () => setHayMas(fila.scrollWidth - fila.clientWidth - fila.scrollLeft > 8);
+    const observador = new ResizeObserver(revisar);
+    observador.observe(fila);
+    [...fila.children].forEach((c) => observador.observe(c));
+    fila.addEventListener("scroll", revisar, { passive: true });
+    return () => {
+      observador.disconnect();
+      fila.removeEventListener("scroll", revisar);
+    };
+  }, [categorias, ofertas]);
 
   const onBuscar = (e) => {
     const valor = e.target.value;
@@ -52,7 +69,9 @@ export default function CategoryNav() {
           />
         </label>
 
-        <div className="flex gap-2.5 overflow-x-auto no-scrollbar">
+        <div className="relative min-w-0 flex-1">
+        {/* computador: todas a la vista en dos filas; celular y tablet: una fila que se desliza */}
+        <div ref={filaRef} className="flex gap-2.5 lg:gap-2 overflow-x-auto no-scrollbar lg:flex-wrap lg:overflow-visible">
           {ofertas.length > 0 && (
             <a
               href="#ofertas"
@@ -96,6 +115,21 @@ export default function CategoryNav() {
               Próximamente
             </span>
           </span>
+        </div>
+        {hayMas && (
+          <div className="absolute inset-y-0 right-0 flex items-center pl-10 bg-gradient-to-l from-brand-panel via-brand-panel/90 to-transparent pointer-events-none">
+            <button
+              type="button"
+              onClick={() => filaRef.current.scrollBy({ left: filaRef.current.clientWidth * 0.8, behavior: "smooth" })}
+              aria-label="Ver más categorías"
+              className="pointer-events-auto w-8 h-8 rounded-full border border-brand-line bg-brand-panel-2 text-brand-cream hover:border-brand-red hover:text-brand-red-text flex items-center justify-center"
+            >
+              <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+        )}
         </div>
       </div>
     </div>
