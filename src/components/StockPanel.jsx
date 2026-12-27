@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useShop } from "../context/useShop";
+import { useDialogo } from "../utils/useDialogo";
 import { stockInfo } from "../utils/format";
 
 export default function StockPanel() {
   const { stockOpen, closeStock, todosLosProductos } = useShop();
+  const dialogo = useDialogo(stockOpen, closeStock);
 
   return (
     <AnimatePresence>
@@ -23,7 +25,14 @@ export default function StockPanel() {
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="bg-brand-panel border border-brand-line rounded-xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl shadow-black/50">
+            <div
+              ref={dialogo}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mercancía disponible"
+              className="outline-none bg-brand-panel border border-brand-line rounded-xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl shadow-black/50"
+            >
               <div className="flex items-center justify-between px-6 py-4 border-b border-brand-line">
                 <div>
                   <h2 className="font-display text-lg">Mercancía disponible</h2>

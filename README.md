@@ -19,6 +19,7 @@ npm run lint
 
 | Quiero cambiar…                         | Archivo                               |
 | --------------------------------------- | ------------------------------------- |
+| Teléfono, dirección y horario para Google | datos estructurados en `index.html` (además de `negocio.js`) |
 | Número de WhatsApp, dirección, horarios, zona, pedido mínimo, despacho gratis, franjas de entrega | `NEGOCIO` en `src/data/negocio.js` |
 | Feriados y días cerrados (no se ofrecen para entrega) | `feriadosCerrados` y `fechasCerradas` en `src/data/negocio.js` |
 | Instagram, grupo de WhatsApp, reseñas de Google (vacío = no se muestra) | `REDES` en `src/data/negocio.js` |
@@ -85,6 +86,7 @@ El carrito no deja pedir más que el stock, así que conviene mantenerlo al día
 - **Preguntas frecuentes** y footer con tienda, ayuda, horario, medios de pago y redes
 - Buscador, selector ½/1/2 kg, carrito guardado, checkout en 2 pasos, mensaje de WhatsApp completo
 - Orden automático: más pedidos y ofertas primero, agotados al final
+- Seguridad y caché: cabeceras en `vercel.json`. Si agregas un servicio externo (mapa, video, fuente), súmalo a `Content-Security-Policy` o el navegador lo bloqueará
 - SEO local: Open Graph, datos estructurados `ButcherShop`, sitemap
 
 ---

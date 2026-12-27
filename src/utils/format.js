@@ -64,6 +64,37 @@ export function normalizar(texto) {
     .toLowerCase();
 }
 
+// Cuántas letras hay que cambiar para pasar de una palabra a otra ("lizo" -> "liso" = 1).
+function distancia(a, b) {
+  let fila = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const nueva = [i];
+    for (let j = 1; j <= b.length; j++) {
+      nueva[j] = Math.min(fila[j] + 1, nueva[j - 1] + 1, fila[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    fila = nueva;
+  }
+  return fila[b.length];
+}
+
+// Busca productos por nombre o categoría: { lista, aproximado }.
+// Si no hay coincidencia exacta, tolera errores de escritura (aproximado = true).
+export function buscarProductos(productos, busqueda) {
+  const palabras = normalizar(busqueda).trim().split(/\s+/).filter(Boolean);
+  if (!palabras.length) return { lista: [], aproximado: false };
+  const texto = (p) => normalizar(p.nombre + " " + p.categoria);
+  const exactos = productos.filter((p) => palabras.every((w) => texto(p).includes(w)));
+  if (exactos.length) return { lista: exactos, aproximado: false };
+
+  const parecida = (w, t) => {
+    if (t.includes(w)) return true;
+    const errores = w.length >= 7 ? 2 : w.length >= 4 ? 1 : 0;
+    return errores > 0 && t.split(/[^a-z0-9]+/).some((x) => Math.abs(x.length - w.length) <= errores && distancia(w, x) <= errores);
+  };
+  const lista = productos.filter((p) => palabras.every((w) => parecida(w, texto(p))));
+  return { lista, aproximado: lista.length > 0 };
+}
+
 // Info de oferta: { enOferta, antes, ahorroPct } (ahorroPct solo si hay precio anterior mayor)
 export function ofertaInfo(producto) {
   const ahora = parsePrecio(producto.precio);

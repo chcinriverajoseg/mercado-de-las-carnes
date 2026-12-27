@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useShop } from "../context/useShop";
 import { formatCLP, formatCantidad } from "../utils/format";
 import { NEGOCIO, FORMAS_PAGO, waLink } from "../data/negocio";
+import { useDialogo } from "../utils/useDialogo";
 import { franjasDe, proximosDias } from "../utils/horario";
 
 // 16px en móvil: con letra más chica el iPhone hace zoom al tocar el campo.
@@ -46,6 +47,7 @@ export default function CartDrawer() {
     closeCart();
     setPaso("carrito");
   };
+  const dialogo = useDialogo(cartOpen, cerrar);
 
   return (
     <AnimatePresence>
@@ -59,9 +61,12 @@ export default function CartDrawer() {
             onClick={cerrar}
           />
           <motion.aside
+            ref={dialogo}
+            tabIndex={-1}
             role="dialog"
+            aria-modal="true"
             aria-label="Carrito de compras"
-            className="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-brand-panel border-l border-brand-line z-[80] flex flex-col"
+            className="outline-none fixed top-0 right-0 h-full w-full sm:w-[400px] bg-brand-panel border-l border-brand-line z-[80] flex flex-col"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}

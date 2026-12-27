@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useShop } from "../context/useShop";
-import { normalizar } from "../utils/format";
+import { buscarProductos } from "../utils/format";
 import { waLink } from "../data/negocio";
 import ProductCard from "./ProductCard";
 import { fotoProducto } from "../utils/fotos";
@@ -8,15 +8,10 @@ import { fotoProducto } from "../utils/fotos";
 export default function SearchResults() {
   const { busqueda, setBusqueda, todosLosProductos } = useShop();
 
-  const resultados = useMemo(() => {
-    const q = normalizar(busqueda.trim());
-    if (!q) return [];
-    const palabras = q.split(/\s+/);
-    return todosLosProductos.filter((p) => {
-      const texto = normalizar(p.nombre + " " + p.categoria);
-      return palabras.every((w) => texto.includes(w));
-    });
-  }, [busqueda, todosLosProductos]);
+  const { lista: resultados, aproximado } = useMemo(
+    () => buscarProductos(todosLosProductos, busqueda),
+    [busqueda, todosLosProductos]
+  );
 
   const conMarco = resultados.some((p) => fotoProducto(p.nombre));
 
@@ -29,6 +24,7 @@ export default function SearchResults() {
             <h2 className="font-display text-2xl sm:text-3xl mt-1">
               {resultados.length} {resultados.length === 1 ? "resultado" : "resultados"} para “{busqueda.trim()}”
             </h2>
+            {aproximado && <p className="text-sm text-brand-cream-dim mt-1">No hay coincidencias exactas; esto es lo más parecido.</p>}
           </div>
           <button
             onClick={() => setBusqueda("")}
